@@ -1,2 +1,5 @@
-# CSC402-Labs-2240005974
-CSC 402 lab tasks
+# CSC 402 Lab Tasks
+
+- **Name:** Simat Abdullah
+- **Student ID:** 2240005974
+- **Section:** [2]
