@@ -1,4 +1,4 @@
-
+﻿
 package sa.edu.iau.cshj.studyplanner.navigation
 
 import kotlinx.serialization.Serializable
@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 object PlannerHome
 
 @Serializable
-data class TaskDetail(val title: String)
+data class TaskDetail(val id: Int, val title: String)
+
 
 

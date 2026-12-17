@@ -1,146 +1,118 @@
+﻿package sa.edu.iau.cshj.studyplanner.ui
 
-package sa.edu.iau.cshj.studyplanner.ui
-
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import sa.edu.iau.cshj.studyplanner.StudyTask
 import sa.edu.iau.cshj.studyplanner.ui.theme.StudyPlannerTheme
 
-// UI State
 data class PlannerUiState(
     val greeting: String = "Welcome, Simat!",
-    val totalTasks: Int = 7,
-    val completedTasks: Int = 0,
-    val tasks: List<String> = emptyList()
+    val tasks: List<StudyTask> = emptyList()
+) {
+    val totalTasks: Int get() = tasks.size
+    val completedTasks: Int get() = tasks.count { it.isDone }
+}
+
+private fun sampleTasks() = listOf(
+    StudyTask(1, "Lab 5 Report", "CSC402"),
+    StudyTask(2, "Study for Database Exam", "Databases"),
+    StudyTask(3, "Complete Android Assignment", "CSC402"),
+    StudyTask(4, "Review Kotlin", "CSC402"),
+    StudyTask(5, "Prepare Presentation", "HCI")
 )
 
-// Stateless Home Screen
 @Composable
 fun PlannerHomeScreen(
     uiState: PlannerUiState,
-    onCompleteTask: () -> Unit,
-    onTaskClick: (String) -> Unit,
+    onTaskClick: (Int) -> Unit,
+    onDoneChange: (Int, Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier = modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(text = uiState.greeting)
+        Text(uiState.greeting)
+        Text("${uiState.completedTasks} of ${uiState.totalTasks} done")
 
-        Text(
-            text = "${uiState.completedTasks} of ${uiState.totalTasks} done"
-        )
-
-        Button(
-            onClick = onCompleteTask,
-            enabled = uiState.completedTasks < uiState.totalTasks
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Complete a Task")
-        }
-
-        uiState.tasks.forEach { task ->
-            Button(
-                onClick = { onTaskClick(task) }
-            ) {
-                Text(task)
+            items(uiState.tasks, key = { it.id }) { task ->
+                TaskItem(
+                    task = task,
+                    onTaskClick = onTaskClick,
+                    onDoneChange = onDoneChange
+                )
             }
         }
     }
 }
 
-// Route owns the state
 @Composable
 fun PlannerHomeRoute(
-    onTaskClick: (String) -> Unit
+    onTaskClick: (Int, String) -> Unit
 ) {
     var uiState by remember {
-        mutableStateOf(
-            PlannerUiState(
-                greeting = "Welcome, Simat!",
-                totalTasks = 3,
-                completedTasks = 0,
-                tasks = listOf(
-                    "Lab 5 Report",
-                    "Study for Database Exam",
-                    "Complete Android Assignment"
-                )
-            )
-        )
+        mutableStateOf(PlannerUiState(tasks = sampleTasks()))
     }
 
     PlannerHomeScreen(
         uiState = uiState,
-        onCompleteTask = {
-            if (uiState.completedTasks < uiState.totalTasks) {
-                uiState = uiState.copy(
-                    completedTasks = uiState.completedTasks + 1
-                )
+        onTaskClick = { id ->
+            uiState.tasks.find { it.id == id }?.let { task ->
+                onTaskClick(task.id, task.title)
             }
         },
-        onTaskClick = onTaskClick
+        onDoneChange = { id, done ->
+            uiState = uiState.copy(
+                tasks = uiState.tasks.map {
+                    if (it.id == id) it.copy(isDone = done) else it
+                }
+            )
+        }
     )
 }
 
-// Preview 1: Nothing Done
-@Preview(
-    showBackground = true,
-    name = "Nothing Done"
-)
+@Preview(showBackground = true, name = "Task Not Done")
 @Composable
-private fun PlannerPreviewOne() {
+private fun TaskNotDonePreview() {
     StudyPlannerTheme {
-        PlannerHomeScreen(
-            uiState = PlannerUiState(
-                greeting = "Welcome, Simat!",
-                totalTasks = 3,
-                completedTasks = 0,
-                tasks = listOf(
-                    "Lab 5 Report",
-                    "Study for Database Exam",
-                    "Complete Android Assignment"
-                )
-            ),
-            onCompleteTask = {},
-            onTaskClick = {}
+        TaskItem(
+            task = StudyTask(1, "Lab Report", "CSC402"),
+            onTaskClick = {},
+            onDoneChange = { _, _ -> }
         )
     }
 }
 
-// Preview 2: Everything Done
-@Preview(
-    showBackground = true,
-    name = "Everything Done"
-)
+@Preview(showBackground = true, name = "Task Done")
 @Composable
-private fun PlannerPreviewTwo() {
+private fun TaskDonePreview() {
     StudyPlannerTheme {
-        PlannerHomeScreen(
-            uiState = PlannerUiState(
-                greeting = "Welcome, Simat!",
-                totalTasks = 3,
-                completedTasks = 3,
-                tasks = listOf(
-                    "Lab 5 Report",
-                    "Study for Database Exam",
-                    "Complete Android Assignment"
-                )
-            ),
-            onCompleteTask = {},
-            onTaskClick = {}
+        TaskItem(
+            task = StudyTask(1, "Lab Report", "CSC402", true),
+            onTaskClick = {},
+            onDoneChange = { _, _ -> }
         )
     }
 }
+
+@Preview(showBackground = true, name = "Five Tasks")
+@Composable
+private fun FiveTasksPreview() {
+    StudyPlannerTheme {
+        PlannerHomeScreen(
+            uiState = PlannerUiState(tasks = sampleTasks()),
+            onTaskClick = {},
+            onDoneChange = { _, _ -> }
+        )
+    }
+}
+

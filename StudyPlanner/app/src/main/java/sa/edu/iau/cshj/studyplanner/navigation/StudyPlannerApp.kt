@@ -1,4 +1,4 @@
-
+﻿
 package sa.edu.iau.cshj.studyplanner.navigation
 
 import androidx.compose.runtime.Composable
@@ -19,8 +19,8 @@ fun StudyPlannerApp() {
     ) {
         composable<PlannerHome> {
             PlannerHomeRoute(
-                onTaskClick = { title ->
-                    navController.navigate(TaskDetail(title))
+                onTaskClick = { id, title ->
+                    navController.navigate(TaskDetail(id, title))
                 }
             )
         }
@@ -37,3 +37,4 @@ fun StudyPlannerApp() {
         }
     }
 }
+
